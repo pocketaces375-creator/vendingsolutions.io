@@ -24,7 +24,7 @@ def tel(p):
 
 
 NAV = [("/", "Home"), ("/services/", "Our Services"), ("/find-our-machines/", "Find Our Machines"),
-       ("/partners/", "Partner With Us")]
+       ("/free-vending-placement-faq/", "Placement FAQ"), ("/partners/", "Partner With Us")]
 
 
 def page(path, title, desc, body, schema=None):
@@ -92,6 +92,33 @@ FAQ = [("Is this legal at my site?", "Yes. The machines and products comply with
        ("Which vapes do you stock?", "We tailor the selection to your clientele, and we're happy to stock what your customers ask for."),
        ("What if something goes wrong with a purchase?", "Customers can reach our support line 24/7. Most issues, including refunds, are resolved on the spot.")]
 
+# TODO(Adam): answers below marked UNCONFIRMED are drafts. Only the zero-cost/installed/serviced/24-7/DBPR/age-check
+# claims come from the existing live site. Confirm each UNCONFIRMED line before relying on it.
+PLACEMENT_FAQ = [
+    ("How does free vending machine placement work?",
+     "You contact us by phone, chat or the free consultation form. We recommend a machine that fits your venue, then we handle permits and installation at no cost to you. The machine is a compact, wall-mounted unit (30 in x 30 in)."),
+    # TODO(Adam): UNCONFIRMED - typical time from first contact to install ("about X days"). Not stated on page; add once confirmed.
+    ("Does it really cost the host location nothing?",
+     "Yes. There is no equipment cost, no stock to buy and no staff time. A zero-cost service agreement is included."),
+    # TODO(Adam): UNCONFIRMED - any contract length, exit/removal terms, exclusivity. Page says only "zero-cost service agreement".
+    ("What does the host location get?",
+     "Revenue from the machine with no upfront cost and no risk, a new convenience that keeps customers at your venue longer, and optional digital advertising on the touchscreen to promote your specials and events."),
+    # TODO(Adam): UNCONFIRMED - the exact revenue share (percent/how paid/how often). Site says only "a share of the revenue". Open question: what "50% passive income" means for a partner.
+    ("Who services and restocks the machine?",
+     "We do. All repairs, cleaning and upkeep are included. The machine reports its stock levels every minute, which triggers automatic restocking, so you never fill it or hold stock."),
+    # TODO(Adam): UNCONFIRMED - who physically restocks (own staff vs contractor) and typical response time for a fault.
+    ("What if something goes wrong with the machine or a purchase?",
+     "Our support line and live chat answer 24/7. Customers can get help right away, including refunds for a failed purchase, so your staff never has to deal with it."),
+    ("Is it legal and age-restricted?",
+     "Yes. We handle all permits at no cost to you and are DBPR compliant. The machine has built-in age verification, and sales of nicotine products to anyone under 21 are against Florida law."),
+    ("What happens after I send the contact form?",
+     "We receive your message right away and contact you by the phone number or email you gave. We talk through your venue and goals, with no cost and no obligation, and recommend the right setup."),
+    # TODO(Adam): UNCONFIRMED - how fast we reply ("same day", "within 1 business day"). Site says only "We'll be contacting you soon".
+    ("Where do you place machines?",
+     "We serve bars, venues and businesses across South Florida."),
+    # TODO(Adam): UNCONFIRMED - minimum foot traffic / venue types / counties not served.
+]
+
 
 def build():
     shutil.rmtree(OUT, ignore_errors=True)
@@ -152,6 +179,15 @@ def build():
 {f'<p><a class="btn" href="{l["reviews_url"]}">See reviews on Google</a></p>' if l.get('reviews_url') else ''}
 {f'<p><a class="btn ghost" href="{l["maps_url"]}">Directions</a></p>' if l.get('maps_url') else ''}</section>""", schema=ls)
 
+
+    pfaq = "".join(f"<details open><summary>{q}</summary><p>{a}</p></details>" for q, a in PLACEMENT_FAQ)
+    pfaq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in PLACEMENT_FAQ]}
+    page("/free-vending-placement-faq/", f"Free Vending Machine Placement FAQ | {S['name']}",
+         "How free vending machine placement works in South Florida: what the host location gets, who services the machine, and what happens after you contact us.",
+         f"""<section class="head"><h1>Free vending placement: your questions answered</h1><p class="lead">How it works, what your location gets, and who keeps the machine running.</p></section>
+<section class="faq">{pfaq}</section>""" + cta(), schema=[org_schema(), pfaq_ld])
+
     page("/partners/", f"Partner With Us | {S['name']}",
          "Partner with Vending Solutions: 24/7 AI customer service, live machine monitoring, automatic restocking and monthly reporting for vending operators and venues.",
          """<section class="head"><h1>Partner with us</h1><p class="lead">Our infrastructure is our edge. Plug your machines or venues into the same system that runs ours.</p></section>
@@ -192,7 +228,7 @@ document.getElementById("consult").addEventListener("submit", async (e) => {{
 </script></section>""")
 
     shutil.copyfile(os.path.join(OUT, "index.html"), os.path.join(OUT, "404.html"))
-    urls = ["/", "/services/", "/find-our-machines/", "/partners/", "/schedule-free-consult/"] + \
+    urls = ["/", "/services/", "/find-our-machines/", "/partners/", "/free-vending-placement-faq/", "/schedule-free-consult/"] + \
            [f"/locations/{slug(l['name'])}/" for l in locs]
     open(os.path.join(OUT, "sitemap.xml"), "w").write(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
