@@ -42,6 +42,8 @@ def page(path, title, desc, body, schema=None):
 <meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}">
 <meta property="og:type" content="website"><meta property="og:url" content="{S['url']}{path}">
 <meta property="og:image" content="{S['url']}/assets/hero-vapor.webp">
+<meta property="og:image:alt" content="A customer using a Vending Solutions smart vape machine">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{E(title)}"><meta name="twitter:description" content="{E(desc)}"><meta name="twitter:image" content="{S['url']}/assets/hero-vapor.webp">
 <link rel="icon" href="/assets/favicon.svg">
 <link rel="stylesheet" href="/assets/style.css">
 <script type="application/ld+json">{ld}</script>
@@ -142,7 +144,7 @@ def build():
 <section class="split"><div><h2>South Florida's smart vape vending partner</h2><ul class="ticks">{feats}</ul></div>
 <div class="panel"><h3>Always on</h3><p>Every machine reports its stock every minute, restocks automatically, and is backed by a 24/7 customer support line.</p></div></section>
 <section><h2 class="c">How it works</h2><img class="flow" src="/assets/process-flow.webp" width="750" height="853" loading="lazy" alt="How it works: contact us, order your free unit, book free installation, auto replenishment, get paid, 24/7 customer service. It couldn't be any easier!"></section>
-<section class="faq"><h2 class="c">Frequently asked questions</h2>{faq}</section>
+<section class="faq"><h2 class="c">Frequently asked questions</h2>{faq}<p class="c">More answers: <a href="/free-vending-placement-faq/">free placement FAQ</a> · <a href="/vending-machines-florida/">Vending machines in Florida</a></p></section>
 {cta()}""", schema=[org_schema(), faq_ld])
 
     page("/services/", f"Services | {S['name']}",
@@ -186,7 +188,20 @@ def build():
     page("/free-vending-placement-faq/", f"Free Vending Machine Placement FAQ | {S['name']}",
          "How free vending machine placement works in South Florida: what the host location gets, who services the machine, and what happens after you contact us.",
          f"""<section class="head"><h1>Free vending placement: your questions answered</h1><p class="lead">How it works, what your location gets, and who keeps the machine running.</p></section>
-<section class="faq">{pfaq}</section>""" + cta(), schema=[org_schema(), pfaq_ld])
+<section class="faq">{pfaq}</section>
+<section class="split"><div><p>Looking for a machine in your area? See <a href="/vending-machines-florida/">free vending machines for Florida businesses</a>, or return to the <a href="/">homepage</a>.</p></div></section>""" + cta(), schema=[org_schema(), pfaq_ld])
+
+    page("/vending-machines-florida/", f"Free Vending Machines in Florida for Businesses | {S['name']}",
+         "Florida bars, venues and businesses: get a smart vending machine placed free. We handle permits, installation, restocking and 24/7 support across South Florida.",
+         f"""<section class="head"><h1>Free vending machines for Florida businesses</h1><p class="lead">Bars, venues and businesses across {E(S['area'])} can host a smart vending machine at zero cost. We install, stock and service it. You earn.</p>
+<p><a class="btn" href="/schedule-free-consult/">Order FREE Now</a> <a class="btn ghost" href="tel:{tel(S['phones'][0])}">Call {S['phones'][0]}</a></p></section>
+<section class="cards3">
+<div class="card"><h3>No cost to you</h3><p>No equipment cost, no stock to buy, no staff time. A zero-cost service agreement is included, and you get a share of the revenue.</p></div>
+<div class="card"><h3>Permits and installation</h3><p>We take care of all permits and install a compact, wall-mounted smart machine (30 in × 30 in). We are DBPR compliant.</p></div>
+<div class="card"><h3>Serviced and restocked</h3><p>The machine reports its stock every minute and restocks automatically. Repairs, cleaning and upkeep are included.</p></div></section>
+<section class="split"><div><h2>Built for Florida venues</h2><ul class="ticks"><li>Built-in age verification, always active. Sales of nicotine products to anyone under 21 are against Florida law.</li><li>24/7 customer support line and live chat, including refunds for a failed purchase.</li><li>Touchscreen advertising to promote your specials and events.</li></ul></div>
+<div class="panel"><h3>Where we serve</h3><p>We serve bars, venues and businesses across {E(S['area'])}. Not sure we cover you? Call or send the form and we will tell you.</p></div></section>
+<section class="split"><div><h2>Questions first?</h2><p>Read the <a href="/free-vending-placement-faq/">free vending placement FAQ</a> for how it works, who services the machine and what happens after you contact us, or go back to the <a href="/">Vending Solutions homepage</a>.</p></div></section>""" + cta())
 
     page("/partners/", f"Partner With Us | {S['name']}",
          "Partner with Vending Solutions: 24/7 AI customer service, live machine monitoring, automatic restocking and monthly reporting for vending operators and venues.",
@@ -228,7 +243,7 @@ document.getElementById("consult").addEventListener("submit", async (e) => {{
 </script></section>""")
 
     shutil.copyfile(os.path.join(OUT, "index.html"), os.path.join(OUT, "404.html"))
-    urls = ["/", "/services/", "/find-our-machines/", "/partners/", "/free-vending-placement-faq/", "/schedule-free-consult/"] + \
+    urls = ["/", "/services/", "/find-our-machines/", "/partners/", "/free-vending-placement-faq/", "/vending-machines-florida/", "/schedule-free-consult/"] + \
            [f"/locations/{slug(l['name'])}/" for l in locs]
     open(os.path.join(OUT, "sitemap.xml"), "w").write(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
