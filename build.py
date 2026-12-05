@@ -24,7 +24,7 @@ def tel(p):
 
 
 NAV = [("/", "Home"), ("/services/", "Our Services"), ("/find-our-machines/", "Find Our Machines"),
-       ("/free-vending-placement-faq/", "Placement FAQ"), ("/partners/", "Partner With Us")]
+       ("/vending-machines-florida/", "Florida"), ("/free-vending-placement-faq/", "Placement FAQ"), ("/partners/", "Partner With Us")]
 
 
 def page(path, title, desc, body, schema=None):
@@ -242,7 +242,17 @@ document.getElementById("consult").addEventListener("submit", async (e) => {{
 }});
 </script></section>""")
 
-    shutil.copyfile(os.path.join(OUT, "index.html"), os.path.join(OUT, "404.html"))
+    # Branded 404 (same header/menu/footer via page()); rendered then moved to 404.html, noindex
+    page("/page-not-found/", f"Page Not Found | {S['name']}", "Sorry, that page could not be found. Head back to the Vending Solutions homepage, Florida page or FAQ.",
+         """<section class="hero"><div class="in"><h1>Page not found</h1>
+<p>Sorry, we couldn't find that page. It may have moved or the link may be mistyped. Here are some good places to go next:</p>
+<div class="row"><a class="btn" href="/">Home</a><a class="btn" href="/vending-machines-florida/">Florida</a><a class="btn" href="/free-vending-placement-faq/">FAQ</a></div>
+<p class="muted">Need a hand? Call us or <a href="/schedule-free-consult/">book a free consultation</a>.</p></div></section>""")
+    _d = os.path.join(OUT, "page-not-found")
+    _h = open(os.path.join(_d, "index.html")).read()
+    _h = _h.replace(f'<link rel="canonical" href="{S["url"]}/page-not-found/">', '<meta name="robots" content="noindex">')
+    open(os.path.join(OUT, "404.html"), "w").write(_h)
+    shutil.rmtree(_d)
     urls = ["/", "/services/", "/find-our-machines/", "/partners/", "/free-vending-placement-faq/", "/vending-machines-florida/", "/schedule-free-consult/"] + \
            [f"/locations/{slug(l['name'])}/" for l in locs]
     open(os.path.join(OUT, "sitemap.xml"), "w").write(
