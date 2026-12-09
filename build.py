@@ -71,7 +71,9 @@ if(h===undefined){{h=v;return}}if(v!==h){{const a=document.activeElement;if(a&&/
 
 def org_schema():
     return {"@context": "https://schema.org", "@type": "LocalBusiness", "name": S["name"], "url": S["url"],
-            "telephone": tel(S["phones"][0]), "email": S["email"], "areaServed": S["area"],
+            "logo": S["url"] + "/assets/favicon.svg", "image": S["url"] + "/assets/hero-vapor.webp",
+            "telephone": [tel(p) for p in S["phones"]], "email": S["email"],
+            "areaServed": {"@type": "State", "name": "Florida"},
             "address": {"@type": "PostalAddress", "addressRegion": S["region"], "addressCountry": "US"},
             "description": "Free smart vape vending machines for bars, venues and businesses: installed, stocked and serviced at no cost."}
 
