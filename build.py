@@ -24,7 +24,7 @@ def tel(p):
 
 
 NAV = [("/", "Home"), ("/services/", "Our Services"), ("/find-our-machines/", "Find Our Machines"),
-       ("/vending-machines-florida/", "Florida"), ("/free-vending-placement-faq/", "Placement FAQ"), ("/partners/", "Partner With Us")]
+       ("/vending-machines-florida/", "Florida"), ("/free-vending-machines-apartments/", "Apartments"), ("/free-vending-machines-offices/", "Offices"), ("/free-vending-machines-warehouses/", "Warehouses"), ("/free-vending-placement-faq/", "Placement FAQ"), ("/partners/", "Partner With Us")]
 
 
 def page(path, title, desc, body, schema=None):
@@ -138,7 +138,7 @@ def build():
          f"""<section class="hero"><div class="in"><p class="kicker">Smart vape vending · {E(S['area'])}</p>
 <h1>Take advantage of a new revenue stream for <em>zero cost</em></h1>
 <p class="lead">We install, stock and service a smart vending machine at your location for free. You earn. Your customers stay longer.</p>
-<div class="row"><a class="btn" href="/schedule-free-consult/">Order FREE Now</a><a class="btn ghost" href="tel:{tel(S['phones'][0])}">Call {S['phones'][0]}</a></div></div><div class="hero-pic"><img src="/assets/hero-vapor.webp" width="1259" height="1400" alt="A customer using a Vending Solutions smart vape machine" fetchpriority="high"></div></section>
+<div class="row"><a class="btn" href="/schedule-free-consult/">Order FREE Now</a><a class="btn ghost" href="tel:{tel(S['phones'][0])}">Call {S['phones'][0]}</a></div></div><div class="hero-pic"><img src="/assets/hero-vapor.webp" width="900" height="1001" alt="A customer using a Vending Solutions smart vape machine" fetchpriority="high"></div></section>
 <section class="cards3">
 <div class="card"><h3>Full installation and maintenance</h3><p>We size and design the machine for your business, install it, and service it for free.</p><a href="/services/">Learn more →</a></div>
 <div class="card"><h3>Advanced vending machine</h3><p>A smart machine with products that keep customers at your location longer and bring new ones in.</p><a href="/services/">Learn more →</a></div>
@@ -205,6 +205,38 @@ def build():
 <div class="panel"><h3>Where we serve</h3><p>We serve bars, venues and businesses across {E(S['area'])}. Not sure we cover you? Call or send the form and we will tell you.</p></div></section>
 <section class="split"><div><h2>Questions first?</h2><p>Read the <a href="/free-vending-placement-faq/">free vending placement FAQ</a> for how it works, who services the machine and what happens after you contact us, or go back to the <a href="/">Vending Solutions homepage</a>.</p></div></section>""" + cta())
 
+    VENUES = [
+     ("apartments", "Apartment Communities", "Free Vending Machines for Apartment Communities",
+      "Free vending machine placement for apartment communities in South Florida: no cost to property managers, installed, stocked and serviced, with revenue share.",
+      "Give residents a convenient, always-on machine in the lobby, clubhouse or mail room, and give your property a new amenity at zero cost.",
+      ["Residents get 24/7 convenience without leaving the property.", "Compact 30 in × 30 in wall-mounted unit fits a lobby, clubhouse, mail room or laundry area.", "No cost to the association or management company, and you earn a share of the revenue."],
+      "Property managers, HOAs and community owners"),
+     ("offices", "Office Buildings", "Free Vending Machines for Office Buildings",
+      "Free vending machine placement for office buildings in South Florida: zero cost to the landlord or tenant, full service and restocking, revenue share.",
+      "Keep tenants and staff happy with an on-site machine in the lobby or break room. We install, stock and maintain it. You pay nothing.",
+      ["On-site convenience for tenants, staff and visitors, at any hour.", "Compact 30 in × 30 in wall-mounted unit, so it takes almost no floor space.", "No equipment cost, no stock to buy and no staff time. You earn a share of the revenue."],
+      "Building managers, landlords and office tenants"),
+     ("warehouses", "Warehouses and Factories", "Free Vending Machines for Warehouses and Factories",
+      "Free vending machine placement for warehouses and factories in South Florida: round-the-clock access for every shift, zero cost, full service, revenue share.",
+      "Give every shift, including nights and weekends, an on-site machine. We install, restock and service it at no cost to you.",
+      ["Round-the-clock access for day, evening and overnight shifts.", "Compact 30 in × 30 in wall-mounted unit fits a break room or loading-area entrance.", "No cost to you: we handle permits, installation, restocking and repairs, and you earn a share of the revenue."],
+      "Facility managers, plant managers and warehouse operators"),
+    ]
+    for key, label, h1, mdesc, lead, pts, who in VENUES:
+        path = f"/free-vending-machines-{key}/"
+        others = " · ".join(f'<a href="/free-vending-machines-{k}/">{l}</a>' for k, l, *_ in VENUES if k != key)
+        lis = "".join(f"<li>{p}</li>" for p in pts)
+        page(path, f"{h1} | {S['name']}", mdesc,
+             f"""<section class="head"><h1>{h1}</h1><p class="lead">{lead}</p>
+<p><a class="btn" href="/schedule-free-consult/">Order FREE Now</a> <a class="btn ghost" href="tel:{tel(S['phones'][0])}">Call {S['phones'][0]}</a></p></section>
+<section class="cards3">
+<div class="card"><h3>No cost to you</h3><p>No equipment cost, no stock to buy, no staff time. A zero-cost service agreement is included, and you get a share of the revenue.</p></div>
+<div class="card"><h3>Permits and installation</h3><p>We take care of all permits and install the machine. We are DBPR compliant.</p></div>
+<div class="card"><h3>Serviced and restocked</h3><p>The machine reports its stock every minute and restocks automatically. Repairs, cleaning and upkeep are included.</p></div></section>
+<section class="split"><div><h2>Made for {label.lower()}</h2><ul class="ticks">{lis}</ul></div>
+<div class="panel"><h3>Who this is for</h3><p>{who} across {E(S['area'])}. Not sure we cover you? Call or send the form and we will tell you.</p></div></section>
+<section class="split"><div><h2>More information</h2><p>Read the <a href="/free-vending-placement-faq/">free vending placement FAQ</a>, see <a href="/vending-machines-florida/">free vending machines in Florida</a>, or see placement for: {others}.</p></div></section>""" + cta())
+
     page("/partners/", f"Partner With Us | {S['name']}",
          "Partner with Vending Solutions: 24/7 AI customer service, live machine monitoring, automatic restocking and monthly reporting for vending operators and venues.",
          """<section class="head"><h1>Partner with us</h1><p class="lead">Our infrastructure is our edge. Plug your machines or venues into the same system that runs ours.</p></section>
@@ -255,7 +287,7 @@ document.getElementById("consult").addEventListener("submit", async (e) => {{
     _h = _h.replace(f'<link rel="canonical" href="{S["url"]}/page-not-found/">', '<meta name="robots" content="noindex">')
     open(os.path.join(OUT, "404.html"), "w").write(_h)
     shutil.rmtree(_d)
-    urls = ["/", "/services/", "/find-our-machines/", "/partners/", "/free-vending-placement-faq/", "/vending-machines-florida/", "/schedule-free-consult/"] + \
+    urls = ["/", "/services/", "/find-our-machines/", "/partners/", "/free-vending-placement-faq/", "/vending-machines-florida/", "/free-vending-machines-apartments/", "/free-vending-machines-offices/", "/free-vending-machines-warehouses/", "/schedule-free-consult/"] + \
            [f"/locations/{slug(l['name'])}/" for l in locs]
     open(os.path.join(OUT, "sitemap.xml"), "w").write(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
