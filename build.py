@@ -26,6 +26,11 @@ def tel(p):
 NAV = [("/", "Home"), ("/services/", "Our Services"), ("/find-our-machines/", "Find Our Machines"),
        ("/vending-machines-florida/", "Florida"), ("/free-vending-machines-apartments/", "Apartments"), ("/free-vending-machines-offices/", "Offices"), ("/free-vending-machines-warehouses/", "Warehouses"), ("/free-vending-placement-faq/", "Placement FAQ"), ("/partners/", "Partner With Us")]
 
+CITIES = [("miami","Miami","Miami-Dade","bars, nightclubs, apartment towers and warehouses in Miami, Wynwood, Brickell and Miami Beach"),
+ ("orlando","Orlando","Orange County","bars, venues, apartment communities and offices around Orlando, International Drive and Winter Park"),
+ ("tampa","Tampa","Hillsborough County","bars, venues, offices and warehouses in Tampa, Ybor City, Westshore and St. Petersburg"),
+ ("jacksonville","Jacksonville","Duval County","bars, venues, apartment communities and warehouses in Jacksonville, the Beaches and the Southside")]
+
 
 def page(path, title, desc, body, schema=None):
     nav = "".join(f'<a href="{h}"{" class=on" if h == path else ""}>{t}</a>' for h, t in NAV)
@@ -55,7 +60,8 @@ def page(path, title, desc, body, schema=None):
 <footer><div class="cols"><div><b>{E(S['name'])}</b><br>Smart vape vending for bars, venues and businesses across {E(S['area'])}.<br>
 <span class="muted">Sale of nicotine products to anyone under 21 is prohibited by Florida law. Proof of age required.</span></div>
 <div><b>Contact</b><br>{phones}<br><a href="mailto:{S['email']}">{S['email']}</a></div>
-<div><b>Pages</b><br>{'<br>'.join(f'<a href="{h}">{t}</a>' for h, t in NAV)}<br><a href="/schedule-free-consult/">Free Consultation</a></div></div>
+<div><b>Pages</b><br>{'<br>'.join(f'<a href="{h}">{t}</a>' for h, t in NAV)}<br><a href="/schedule-free-consult/">Free Consultation</a></div>
+<div><b>Florida cities</b><br>{'<br>'.join(f'<a href="/free-vending-machines-{k}/">Vending in {n}</a>' for k, n, *_ in CITIES)}</div></div>
 <p class="muted">© 2026 {E(S['name'])} · {E(S['legal'])}. All rights reserved. {social}</p></footer>
 <script src="/assets/vapor.js" defer></script>
 {chat}
@@ -237,6 +243,20 @@ def build():
 <div class="panel"><h3>Who this is for</h3><p>{who} across {E(S['area'])}. Not sure we cover you? Call or send the form and we will tell you.</p></div></section>
 <section class="split"><div><h2>More information</h2><p>Read the <a href="/free-vending-placement-faq/">free vending placement FAQ</a>, see <a href="/vending-machines-florida/">free vending machines in Florida</a>, or see placement for: {others}.</p></div></section>""" + cta())
 
+    for ck, cn, county, areas in CITIES:
+        others = " · ".join(f'<a href="/free-vending-machines-{k}/">{n}</a>' for k, n, *_ in CITIES if k != ck)
+        page(f"/free-vending-machines-{ck}/", f"Free Vending Machines in {cn}, FL | {S['name']}",
+             f"Free smart vending machine placement in {cn}, Florida: zero cost to {cn} bars, venues and businesses. We install, stock and service it, and you earn a revenue share.",
+             f"""<section class="head"><h1>Free vending machines in {cn}, Florida</h1><p class="lead">Host a smart vending machine at your {cn} location at zero cost. We install, stock and service it. You earn a share of the revenue.</p>
+<p><a class="btn" href="/schedule-free-consult/">Order FREE Now</a> <a class="btn ghost" href="tel:{tel(S['phones'][0])}">Call {S['phones'][0]}</a></p></section>
+<section class="cards3">
+<div class="card"><h3>No cost to you</h3><p>No equipment cost, no stock to buy, no staff time. A zero-cost service agreement is included, and you get a share of the revenue.</p></div>
+<div class="card"><h3>Permits and installation</h3><p>We take care of all permits and install the machine. We are DBPR compliant.</p></div>
+<div class="card"><h3>Serviced and restocked</h3><p>The machine reports its stock every minute and restocks automatically. Repairs, cleaning and upkeep are included.</p></div></section>
+<section class="split"><div><h2>Vending service for {cn} businesses</h2><ul class="ticks"><li>Placement for {areas}.</li><li>Built-in age verification, always active. Sales of nicotine products to anyone under 21 are against Florida law.</li><li>24/7 customer support line and live chat for your customers.</li></ul></div>
+<div class="panel"><h3>Serving {cn} and {county}</h3><p>Not sure we cover your {cn} address? Call or send the form and we will tell you.</p></div></section>
+<section class="split"><div><h2>More information</h2><p>Read the <a href="/free-vending-placement-faq/">free vending placement FAQ</a>, see <a href="/vending-machines-florida/">free vending machines in Florida</a>, or see other cities: {others}.</p></div></section>""" + cta())
+
     page("/partners/", f"Partner With Us | {S['name']}",
          "Partner with Vending Solutions: 24/7 AI customer service, live machine monitoring, automatic restocking and monthly reporting for vending operators and venues.",
          """<section class="head"><h1>Partner with us</h1><p class="lead">Our infrastructure is our edge. Plug your machines or venues into the same system that runs ours.</p></section>
@@ -287,7 +307,7 @@ document.getElementById("consult").addEventListener("submit", async (e) => {{
     _h = _h.replace(f'<link rel="canonical" href="{S["url"]}/page-not-found/">', '<meta name="robots" content="noindex">')
     open(os.path.join(OUT, "404.html"), "w").write(_h)
     shutil.rmtree(_d)
-    urls = ["/", "/services/", "/find-our-machines/", "/partners/", "/free-vending-placement-faq/", "/vending-machines-florida/", "/free-vending-machines-apartments/", "/free-vending-machines-offices/", "/free-vending-machines-warehouses/", "/schedule-free-consult/"] + \
+    urls = ["/", "/services/", "/find-our-machines/", "/partners/", "/free-vending-placement-faq/", "/vending-machines-florida/", "/free-vending-machines-apartments/", "/free-vending-machines-offices/", "/free-vending-machines-warehouses/", "/schedule-free-consult/"] + [f"/free-vending-machines-{c[0]}/" for c in CITIES] + \
            [f"/locations/{slug(l['name'])}/" for l in locs]
     open(os.path.join(OUT, "sitemap.xml"), "w").write(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
