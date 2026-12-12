@@ -24,7 +24,7 @@ def tel(p):
 
 
 NAV = [("/", "Home"), ("/services/", "Our Services"), ("/find-our-machines/", "Find Our Machines"),
-       ("/vending-machines-florida/", "Florida"), ("/free-vending-machines-apartments/", "Apartments"), ("/free-vending-machines-offices/", "Offices"), ("/free-vending-machines-warehouses/", "Warehouses"), ("/free-vending-placement-faq/", "Placement FAQ"), ("/partners/", "Partner With Us")]
+       ("/vending-machines-florida/", "Florida"), ("/free-vending-machines-apartments/", "Apartments"), ("/free-vending-machines-offices/", "Offices"), ("/free-vending-machines-warehouses/", "Warehouses"), ("/free-vending-machines-gyms/", "Gyms"), ("/free-vending-machines-hotels/", "Hotels"), ("/free-vending-machines-clinics/", "Clinics"), ("/free-vending-machines-auto-shops/", "Auto Shops"), ("/free-vending-placement-faq/", "Placement FAQ"), ("/partners/", "Partner With Us")]
 
 CITIES = [("miami","Miami","Miami-Dade","bars, nightclubs, apartment towers and warehouses in Miami, Wynwood, Brickell and Miami Beach"),
  ("orlando","Orlando","Orange County","bars, venues, apartment communities and offices around Orlando, International Drive and Winter Park"),
@@ -33,7 +33,10 @@ CITIES = [("miami","Miami","Miami-Dade","bars, nightclubs, apartment towers and 
 
 
 def page(path, title, desc, body, schema=None):
-    nav = "".join(f'<a href="{h}"{" class=on" if h == path else ""}>{t}</a>' for h, t in NAV)
+    _ven = [(h, t) for h, t in NAV if h.startswith("/free-vending-machines-")]
+    nav = "".join(f'<a href="{h}"{" class=on" if h == path else ""}>{t}</a>' for h, t in NAV if (h, t) not in _ven or h == "/free-vending-machines-apartments/" and False)
+    _dd = '<div class="dd"><a href="/vending-machines-florida/">Venues &#9662;</a><div class="ddm">' + "".join(f'<a href="{h}"{" class=on" if h == path else ""}>{t}</a>' for h, t in _ven) + '</div></div>'
+    nav = nav.replace('<a href="/free-vending-placement-faq/"', _dd + '<a href="/free-vending-placement-faq/"', 1)
     phones = " · ".join(f'<a href="tel:{tel(p)}">{p}</a>' for p in S["phones"])
     social = " ".join(f'<a href="{u}" rel="me">{n.title()}</a>' for n, u in S["social"].items() if u)
     ld = json.dumps(schema or org_schema(), ensure_ascii=False)
@@ -232,6 +235,26 @@ def build():
       "Give every shift, including nights and weekends, an on-site machine. We install, restock and service it at no cost to you.",
       ["Round-the-clock access for day, evening and overnight shifts.", "Compact 30 in × 30 in wall-mounted unit fits a break room or loading-area entrance.", "No cost to you: we handle permits, installation, restocking and repairs, and you earn a share of the revenue."],
       "Facility managers, plant managers and warehouse operators"),
+     ("gyms", "Gyms and Fitness Centers", "Free Vending Machines for Gyms and Fitness Centers",
+      "Free vending machine placement for gyms and fitness centers in South Florida: zero cost, installed, stocked and serviced, with revenue share.",
+      "Give members a convenient on-site machine by the front desk or locker rooms, and give your gym a new revenue stream at zero cost to you.",
+      ["Convenience for members from the early-morning rush to late-night closing.", "Compact 30 in × 30 in wall-mounted unit fits a lobby, hallway or locker-room entrance.", "No cost to you: we handle permits, installation, restocking and repairs, and you earn a share of the revenue."],
+      "Gym owners, franchise managers and fitness studio operators"),
+     ("hotels", "Hotels and Resorts", "Free Vending Machines for Hotels and Resorts",
+      "Free vending machine placement for hotels and resorts in South Florida: 24/7 guest convenience, zero cost to the property, full service, revenue share.",
+      "Give guests an always-on machine in the lobby, hallway alcove or pool area, with no cost, no staffing and nothing for your team to restock.",
+      ["Guests get 24/7 convenience, including late arrivals and weekends.", "Compact 30 in × 30 in wall-mounted unit fits a lobby, ice-machine alcove or pool-deck entrance.", "No equipment cost, no stock to buy and no staff time. You earn a share of the revenue."],
+      "Hotel owners, general managers and resort operators"),
+     ("clinics", "Medical Clinics", "Free Vending Machines for Medical Clinics",
+      "Free vending machine placement for medical clinics and urgent care in South Florida: zero cost to the practice, full service and restocking, revenue share.",
+      "Offer patients and staff an on-site machine in the waiting area or break room. We install, stock and maintain it at no cost to your practice.",
+      ["On-site convenience for patients, visitors and staff during long waits and long shifts.", "Compact 30 in × 30 in wall-mounted unit takes almost no floor space in a waiting room or staff area.", "No cost to you: we handle permits, installation, restocking and repairs, and you earn a share of the revenue."],
+      "Practice managers, clinic owners and urgent care operators"),
+     ("auto-shops", "Auto Shops", "Free Vending Machines for Auto Shops and Service Centers",
+      "Free vending machine placement for auto repair shops and service centers in South Florida: zero cost, full service, revenue share.",
+      "Give customers waiting on a repair something to do, and your shop a new revenue stream, with a machine we install, stock and service for free.",
+      ["Customers in the waiting room get on-site convenience while their car is in the bay.", "Compact 30 in × 30 in wall-mounted unit fits a waiting room or service-counter wall.", "No equipment cost, no stock to buy and no staff time. You earn a share of the revenue."],
+      "Shop owners, service managers and dealership service centers"),
     ]
     for key, label, h1, mdesc, lead, pts, who in VENUES:
         path = f"/free-vending-machines-{key}/"
@@ -312,7 +335,7 @@ document.getElementById("consult").addEventListener("submit", async (e) => {{
     _h = _h.replace(f'<link rel="canonical" href="{S["url"]}/page-not-found/">', '<meta name="robots" content="noindex">')
     open(os.path.join(OUT, "404.html"), "w").write(_h)
     shutil.rmtree(_d)
-    urls = ["/", "/services/", "/find-our-machines/", "/partners/", "/free-vending-placement-faq/", "/vending-machines-florida/", "/free-vending-machines-apartments/", "/free-vending-machines-offices/", "/free-vending-machines-warehouses/", "/schedule-free-consult/"] + [f"/free-vending-machines-{c[0]}/" for c in CITIES] + \
+    urls = ["/", "/services/", "/find-our-machines/", "/partners/", "/free-vending-placement-faq/", "/vending-machines-florida/", "/free-vending-machines-apartments/", "/free-vending-machines-offices/", "/free-vending-machines-warehouses/", "/free-vending-machines-gyms/", "/free-vending-machines-hotels/", "/free-vending-machines-clinics/", "/free-vending-machines-auto-shops/", "/schedule-free-consult/"] + [f"/free-vending-machines-{c[0]}/" for c in CITIES] + \
            [f"/locations/{slug(l['name'])}/" for l in locs]
     open(os.path.join(OUT, "sitemap.xml"), "w").write(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
