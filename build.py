@@ -37,6 +37,11 @@ def page(path, title, desc, body, schema=None):
     phones = " · ".join(f'<a href="tel:{tel(p)}">{p}</a>' for p in S["phones"])
     social = " ".join(f'<a href="{u}" rel="me">{n.title()}</a>' for n, u in S["social"].items() if u)
     ld = json.dumps(schema or org_schema(), ensure_ascii=False)
+    bc = ""
+    if path.startswith("/free-vending-machines-") or path == "/vending-machines-florida/":
+        bc = '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": S["url"] + "/"},
+            {"@type": "ListItem", "position": 2, "name": title.split(" | ")[0], "item": S["url"] + path}]}, ensure_ascii=False) + '</script>'
     chat = f'<script src="{S["chat_widget"]}" defer></script>' if S.get("chat_widget") else ""
     doc = f"""<!doctype html>
 <html lang="en"><head>
@@ -51,7 +56,7 @@ def page(path, title, desc, body, schema=None):
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{E(title)}"><meta name="twitter:description" content="{E(desc)}"><meta name="twitter:image" content="{S['url']}/assets/hero-vapor.webp">
 <link rel="icon" href="/assets/favicon.svg">
 <link rel="stylesheet" href="/assets/style.css">
-<script type="application/ld+json">{ld}</script>
+<script type="application/ld+json">{ld}</script>{bc}
 </head><body>
 <canvas id="vapor" aria-hidden="true"></canvas><div class="vapor-css" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <header class="top"><a class="brand" href="/"><span class="mark">VS</span> {E(S['name'])}</a>
