@@ -74,7 +74,7 @@ def page(path, title, desc, body, schema=None):
 <div><b>Contact</b><br>{phones}<br><a href="mailto:{S['email']}">{S['email']}</a></div>
 <div><b>Pages</b><br>{'<br>'.join(f'<a href="{h}">{t}</a>' for h, t in NAV)}<br><a href="/schedule-free-consult/">Free Consultation</a></div>
 <div><b>Florida cities</b><br>{'<br>'.join(f'<a href="/free-vending-machines-{k}/">Vending in {n}</a>' for k, n, *_ in CITIES)}</div></div>
-<p class="muted">© 2026 {E(S['name'])} · {E(S['legal'])}. All rights reserved. {social}</p></footer>
+<p class="muted">© 2026 {E(S['name'])} · {E(S['legal'])}. All rights reserved. <a href="/privacy/">Privacy Policy</a> · <a href="/terms/">Terms of Use</a> {social}</p></footer>
 <script src="/assets/vapor.js" defer></script>
 {chat}
 <script>/* auto-refresh: reloads this page when Claude updates it (Adam, Nov 9 2026). Checks every 5 s locally, 60 s on the web. */
@@ -347,6 +347,42 @@ document.getElementById("consult").addEventListener("submit", async (e) => {{
 }});
 </script></section>""")
 
+
+    _upd = "December 14, 2026"
+    page("/privacy/", f"Privacy Policy | {S['name']}",
+         "How Vending Solutions handles the information you send through our contact form, phone and chat, and what card-payment vending machines collect.",
+         f"""<section class="head"><h1>Privacy Policy</h1><p class="lead">Plain-language summary of what we collect and why. Last updated {_upd}.</p></section>
+<section class="split"><div>
+<h2>Who we are</h2><p>{E(S['name'])} is operated by {E(S['legal'])} in {E(S['area'])}. Questions about this page: <a href="mailto:{S['email']}">{S['email']}</a>.</p>
+<h2>Information from our contact form, phone and chat</h2>
+<p>When you send the consultation or "free machine" form we receive what you type: your name, business name, city, phone number, email address, the kind of request, and your message. If you call or use the chat, we receive what you tell us. We use it only to answer you, set up a machine at your location, and follow up on your request.</p>
+<p>Form messages are delivered to our business email and to our internal support inbox. We do not sell your information and we do not rent it to anyone. We share it only with people who help us serve you (for example, a technician installing a machine) and when the law requires it.</p>
+<h2>Card-payment vending machines</h2>
+<p>Our machines accept card and mobile payments through a third-party payment terminal. Your card number is read by the payment terminal and processed by the payment provider. We never see or store your full card number or security code. We do receive sales records: what was bought, the amount, the time, the machine, and a refund status if you ask for one. These records are not linked to your name unless you contact us for a refund or support.</p>
+<p>Machines also report their own status to us (power, connection, stock levels) so we can keep them running.</p>
+<h2>Age verification</h2><p>Nicotine products are sold only to people 21 or older, with proof of age. Do not send us information about anyone under 21.</p>
+<h2>Cookies and website data</h2><p>This site does not use advertising trackers. Our host and chat tool may keep ordinary technical logs such as IP address and browser type to keep the service working and secure.</p>
+<h2>How long we keep it</h2><p>We keep inquiry details while we are working with you and for a reasonable time afterward, then delete or archive them. Sales records are kept as needed for accounting, tax and refund purposes.</p>
+<h2>Your choices</h2><p>You can ask us to see, correct or delete the information you sent us, or to stop contacting you, by emailing <a href="mailto:{S['email']}">{S['email']}</a>.</p>
+<h2>Children</h2><p>Our site and machines are for adults. We do not knowingly collect information from anyone under 18.</p>
+<h2>Changes</h2><p>If we change this policy we will update the date above. See also our <a href="/terms/">Terms of Use</a>.</p>
+</div></section>""")
+
+    page("/terms/", f"Terms of Use | {S['name']}",
+         "Terms for using the Vending Solutions website, contact form and card-payment vending machines, including age rules, refunds and free placement.",
+         f"""<section class="head"><h1>Terms of Use</h1><p class="lead">The simple rules for using our website and machines. Last updated {_upd}.</p></section>
+<section class="split"><div>
+<h2>Using this website</h2><p>This site, vendingsolutions.io, is run by {E(S['legal'])} ("we", "us"). By using it you agree to these terms. Information here is general and may change. Submitting the contact form does not create a contract; it only asks us to contact you.</p>
+<h2>Free machine placement</h2><p>Free placement is offered to qualifying locations in our service area. Details such as machine type, location and any placement agreement are confirmed with you directly before anything is installed. We may decline a location.</p>
+<h2>Buying from our machines</h2>
+<p>Machines accept card and mobile payments. Prices are shown on the machine. You must be 21 or older, with valid proof of age, to buy nicotine or vape products; sale to anyone under 21 is prohibited by Florida law. We may refuse a sale and may block purchases we cannot verify.</p>
+<p>Products are sold as shown. If a machine charges you and does not dispense, or a product is faulty, contact us at <a href="mailto:{S['email']}">{S['email']}</a> or the support line on the machine with the machine location, time and amount, and we will refund or replace it.</p>
+<h2>Acceptable use</h2><p>Do not damage, tamper with or break into a machine, use stolen cards, or misuse the website or form (spam, false information, automated attacks). We may report misuse to the authorities.</p>
+<h2>No warranty and limits</h2><p>The site and machines are provided "as is" and may sometimes be unavailable. To the fullest extent the law allows, our liability is limited to the amount you paid for the product or service in question.</p>
+<h2>Governing law</h2><p>These terms are governed by the laws of the State of Florida.</p>
+<h2>Changes and contact</h2><p>We may update these terms; the date above shows the latest version. Questions: <a href="mailto:{S['email']}">{S['email']}</a>. See also our <a href="/privacy/">Privacy Policy</a>.</p>
+</div></section>""")
+
     # Branded 404 (same header/menu/footer via page()); rendered then moved to 404.html, noindex
     page("/page-not-found/", f"Page Not Found | {S['name']}", "Sorry, that page could not be found. Head back to the Vending Solutions homepage, Florida page or FAQ.",
          """<section class="hero"><div class="in"><h1>Page not found</h1>
@@ -358,7 +394,7 @@ document.getElementById("consult").addEventListener("submit", async (e) => {{
     _h = _h.replace(f'<link rel="canonical" href="{S["url"]}/page-not-found/">', '<meta name="robots" content="noindex">')
     open(os.path.join(OUT, "404.html"), "w").write(_h)
     shutil.rmtree(_d)
-    urls = ["/", "/services/", "/find-our-machines/", "/partners/", "/free-vending-placement-faq/", "/vending-machines-florida/", "/vending-for-your-business/", "/free-vending-machines-apartments/", "/free-vending-machines-offices/", "/free-vending-machines-warehouses/", "/free-vending-machines-gyms/", "/free-vending-machines-hotels/", "/free-vending-machines-clinics/", "/free-vending-machines-auto-shops/", "/schedule-free-consult/"] + [f"/free-vending-machines-{c[0]}/" for c in CITIES] + \
+    urls = ["/", "/services/", "/find-our-machines/", "/partners/", "/free-vending-placement-faq/", "/vending-machines-florida/", "/vending-for-your-business/", "/free-vending-machines-apartments/", "/free-vending-machines-offices/", "/free-vending-machines-warehouses/", "/free-vending-machines-gyms/", "/free-vending-machines-hotels/", "/free-vending-machines-clinics/", "/free-vending-machines-auto-shops/", "/schedule-free-consult/", "/privacy/", "/terms/"] + [f"/free-vending-machines-{c[0]}/" for c in CITIES] + \
            [f"/locations/{slug(l['name'])}/" for l in locs]
     open(os.path.join(OUT, "sitemap.xml"), "w").write(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
