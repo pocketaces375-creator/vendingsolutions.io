@@ -24,7 +24,7 @@ def tel(p):
 
 
 NAV = [("/", "Home"), ("/services/", "Our Services"), ("/find-our-machines/", "Find Our Machines"),
-       ("/vending-machines-florida/", "Florida"), ("/free-vending-machines-apartments/", "Apartments"), ("/free-vending-machines-offices/", "Offices"), ("/free-vending-machines-warehouses/", "Warehouses"), ("/free-vending-machines-gyms/", "Gyms"), ("/free-vending-machines-hotels/", "Hotels"), ("/free-vending-machines-clinics/", "Clinics"), ("/free-vending-machines-auto-shops/", "Auto Shops"), ("/free-vending-placement-faq/", "Placement FAQ"), ("/partners/", "Partner With Us")]
+       ("/vending-machines-florida/", "Florida"), ("/vending-for-your-business/", "Vending for Your Business"), ("/free-vending-machines-apartments/", "Apartments"), ("/free-vending-machines-offices/", "Offices"), ("/free-vending-machines-warehouses/", "Warehouses"), ("/free-vending-machines-gyms/", "Gyms"), ("/free-vending-machines-hotels/", "Hotels"), ("/free-vending-machines-clinics/", "Clinics"), ("/free-vending-machines-auto-shops/", "Auto Shops"), ("/free-vending-placement-faq/", "Placement FAQ"), ("/partners/", "Partner With Us")]
 
 CITIES = [("miami","Miami","Miami-Dade","bars, nightclubs, apartment towers and warehouses in Miami, Wynwood, Brickell and Miami Beach"),
  ("orlando","Orlando","Orange County","bars, venues, apartment communities and offices around Orlando, International Drive and Winter Park"),
@@ -34,14 +34,14 @@ CITIES = [("miami","Miami","Miami-Dade","bars, nightclubs, apartment towers and 
 
 def page(path, title, desc, body, schema=None):
     _ven = [(h, t) for h, t in NAV if h.startswith("/free-vending-machines-")]
-    nav = "".join(f'<a href="{h}"{" class=on" if h == path else ""}>{t}</a>' for h, t in NAV if (h, t) not in _ven or h == "/free-vending-machines-apartments/" and False)
-    _dd = '<div class="dd"><a href="/vending-machines-florida/">Venues &#9662;</a><div class="ddm">' + "".join(f'<a href="{h}"{" class=on" if h == path else ""}>{t}</a>' for h, t in _ven) + '</div></div>'
+    nav = "".join(f'<a href="{h}"{" class=on" if h == path else ""}>{t}</a>' for h, t in NAV if (h, t) not in _ven and h != "/vending-for-your-business/")
+    _dd = f'<div class="dd"><a href="/vending-for-your-business/"{" class=on" if path == "/vending-for-your-business/" else ""}>Venues &#9662;</a><div class="ddm">' + "".join(f'<a href="{h}"{" class=on" if h == path else ""}>{t}</a>' for h, t in _ven) + '</div></div>'
     nav = nav.replace('<a href="/free-vending-placement-faq/"', _dd + '<a href="/free-vending-placement-faq/"', 1)
     phones = " · ".join(f'<a href="tel:{tel(p)}">{p}</a>' for p in S["phones"])
     social = " ".join(f'<a href="{u}" rel="me">{n.title()}</a>' for n, u in S["social"].items() if u)
     ld = json.dumps(schema or org_schema(), ensure_ascii=False)
     bc = ""
-    if path.startswith("/free-vending-machines-") or path == "/vending-machines-florida/":
+    if path.startswith("/free-vending-machines-") or path in ("/vending-machines-florida/", "/vending-for-your-business/"):
         bc = '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Home", "item": S["url"] + "/"},
             {"@type": "ListItem", "position": 2, "name": title.split(" | ")[0], "item": S["url"] + path}]}, ensure_ascii=False) + '</script>'
@@ -271,6 +271,24 @@ def build():
 <div class="panel"><h3>Who this is for</h3><p>{who} across {E(S['area'])}. Not sure we cover you? Call or send the form and we will tell you.</p></div></section>
 <section class="split"><div><h2>More information</h2><p>Read the <a href="/free-vending-placement-faq/">free vending placement FAQ</a>, see <a href="/vending-machines-florida/">free vending machines in Florida</a>, or see placement for: {others}.</p></div></section>""" + cta())
 
+    _order = ["gyms", "hotels", "clinics", "auto-shops", "apartments", "offices", "warehouses"]
+    _vm = {v[0]: v for v in VENUES}
+    _cards = "".join(f'<div class="card"><h3>{_vm[k][1]}</h3><p>{_vm[k][4]}</p><p><a href="/free-vending-machines-{k}/">Vending for {_vm[k][1].lower()} &rarr;</a></p></div>' for k in _order)
+    _hub_ld = {"@context": "https://schema.org", "@type": "Service", "serviceType": "Free smart vending machine placement and service",
+               "name": "Vending for Your Business", "url": S["url"] + "/vending-for-your-business/",
+               "provider": {"@type": "LocalBusiness", "name": S["name"], "url": S["url"], "telephone": [tel(p) for p in S["phones"]]},
+               "areaServed": {"@type": "State", "name": "Florida"},
+               "audience": {"@type": "BusinessAudience", "audienceType": "Gyms, hotels, clinics, auto shops, apartment communities, offices and warehouses"},
+               "description": "Smart vending machines installed, stocked and serviced at no cost to your business, with a share of the revenue.",
+               "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Vending by venue type", "itemListElement": [
+                   {"@type": "Offer", "itemOffered": {"@type": "Service", "name": f"Free vending machines for {_vm[k][1].lower()}", "url": S["url"] + f"/free-vending-machines-{k}/"}} for k in _order]}}
+    page("/vending-for-your-business/", f"Vending for Your Business: Gyms, Hotels, Clinics and More | {S['name']}",
+         "Free smart vending machines for gyms, hotels, clinics, auto shops, apartments, offices and warehouses in South Florida. Pick your venue type to see how it works.",
+         f"""<section class="head"><h1>Vending for your business</h1><p class="lead">We install, stock and service a smart vending machine at zero cost to you, and you earn a share of the revenue. Pick your type of business.</p>
+<p><a class="btn" href="/schedule-free-consult/">Order FREE Now</a> <a class="btn ghost" href="tel:{tel(S['phones'][0])}">Call {S['phones'][0]}</a></p></section>
+<section class="cards3">{_cards}</section>
+<section class="split"><div><h2>Not on the list?</h2><p>Bars and other venues are welcome too. Read the <a href="/free-vending-placement-faq/">free vending placement FAQ</a>, see <a href="/vending-machines-florida/">free vending machines in Florida</a>, or call or send the form and we will tell you what fits.</p></div></section>""" + cta(), schema=[org_schema(), _hub_ld])
+
     for ck, cn, county, areas in CITIES:
         others = " · ".join(f'<a href="/free-vending-machines-{k}/">{n}</a>' for k, n, *_ in CITIES if k != ck)
         page(f"/free-vending-machines-{ck}/", f"Free Vending Machines in {cn}, FL | {S['name']}",
@@ -335,7 +353,7 @@ document.getElementById("consult").addEventListener("submit", async (e) => {{
     _h = _h.replace(f'<link rel="canonical" href="{S["url"]}/page-not-found/">', '<meta name="robots" content="noindex">')
     open(os.path.join(OUT, "404.html"), "w").write(_h)
     shutil.rmtree(_d)
-    urls = ["/", "/services/", "/find-our-machines/", "/partners/", "/free-vending-placement-faq/", "/vending-machines-florida/", "/free-vending-machines-apartments/", "/free-vending-machines-offices/", "/free-vending-machines-warehouses/", "/free-vending-machines-gyms/", "/free-vending-machines-hotels/", "/free-vending-machines-clinics/", "/free-vending-machines-auto-shops/", "/schedule-free-consult/"] + [f"/free-vending-machines-{c[0]}/" for c in CITIES] + \
+    urls = ["/", "/services/", "/find-our-machines/", "/partners/", "/free-vending-placement-faq/", "/vending-machines-florida/", "/vending-for-your-business/", "/free-vending-machines-apartments/", "/free-vending-machines-offices/", "/free-vending-machines-warehouses/", "/free-vending-machines-gyms/", "/free-vending-machines-hotels/", "/free-vending-machines-clinics/", "/free-vending-machines-auto-shops/", "/schedule-free-consult/"] + [f"/free-vending-machines-{c[0]}/" for c in CITIES] + \
            [f"/locations/{slug(l['name'])}/" for l in locs]
     open(os.path.join(OUT, "sitemap.xml"), "w").write(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
