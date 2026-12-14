@@ -29,7 +29,11 @@ NAV = [("/", "Home"), ("/services/", "Our Services"), ("/find-our-machines/", "F
 CITIES = [("miami","Miami","Miami-Dade","bars, nightclubs, apartment towers and warehouses in Miami, Wynwood, Brickell and Miami Beach"),
  ("orlando","Orlando","Orange County","bars, venues, apartment communities and offices around Orlando, International Drive and Winter Park"),
  ("tampa","Tampa","Hillsborough County","bars, venues, offices and warehouses in Tampa, Ybor City, Westshore and St. Petersburg"),
- ("jacksonville","Jacksonville","Duval County","bars, venues, apartment communities and warehouses in Jacksonville, the Beaches and the Southside")]
+ ("jacksonville","Jacksonville","Duval County","bars, venues, apartment communities and warehouses in Jacksonville, the Beaches and the Southside"),
+ ("fort-lauderdale","Fort Lauderdale","Broward County","bars, venues, hotels and marinas in Fort Lauderdale, Las Olas, Wilton Manors and Pompano Beach"),
+ ("west-palm-beach","West Palm Beach","Palm Beach County","bars, venues, apartment communities and offices in West Palm Beach, Clematis Street, Lake Worth and Boca Raton"),
+ ("st-petersburg","St. Petersburg","Pinellas County","bars, venues, apartment communities and warehouses in St. Petersburg, Downtown, Gulfport and Clearwater"),
+ ("hialeah","Hialeah","Miami-Dade County","bars, venues, auto shops and warehouses in Hialeah, Miami Lakes, Opa-locka and Medley")]
 
 
 def page(path, title, desc, body, schema=None):
@@ -217,6 +221,7 @@ def build():
 <div class="card"><h3>Serviced and restocked</h3><p>The machine reports its stock every minute and restocks automatically. Repairs, cleaning and upkeep are included.</p></div></section>
 <section class="split"><div><h2>Built for Florida venues</h2><ul class="ticks"><li>Built-in age verification, always active. Sales of nicotine products to anyone under 21 are against Florida law.</li><li>24/7 customer support line and live chat, including refunds for a failed purchase.</li><li>Touchscreen advertising to promote your specials and events.</li></ul></div>
 <div class="panel"><h3>Where we serve</h3><p>We serve bars, venues and businesses across {E(S['area'])}. Not sure we cover you? Call or send the form and we will tell you.</p></div></section>
+<section class="split"><div><h2>Florida cities we serve</h2><p>{" · ".join(f'<a href="/free-vending-machines-{k}/">{n}</a>' for k, n, *_ in CITIES)}</p></div></section>
 <section class="split"><div><h2>Questions first?</h2><p>Read the <a href="/free-vending-placement-faq/">free vending placement FAQ</a> for how it works, who services the machine and what happens after you contact us, or go back to the <a href="/">Vending Solutions homepage</a>.</p></div></section>""" + cta())
 
     VENUES = [
