@@ -24,7 +24,7 @@ def tel(p):
 
 
 NAV = [("/", "Home"), ("/services/", "Our Services"), ("/find-our-machines/", "Find Our Machines"),
-       ("/vending-machines-florida/", "Florida"), ("/vending-for-your-business/", "Vending for Your Business"), ("/free-vending-machines-apartments/", "Apartments"), ("/free-vending-machines-offices/", "Offices"), ("/free-vending-machines-warehouses/", "Warehouses"), ("/free-vending-machines-gyms/", "Gyms"), ("/free-vending-machines-hotels/", "Hotels"), ("/free-vending-machines-clinics/", "Clinics"), ("/free-vending-machines-auto-shops/", "Auto Shops"), ("/free-vending-placement-faq/", "Placement FAQ"), ("/partners/", "Partner With Us")]
+       ("/vending-machines-florida/", "Florida"), ("/areas-we-serve/", "Areas We Serve"), ("/vending-for-your-business/", "Vending for Your Business"), ("/free-vending-machines-apartments/", "Apartments"), ("/free-vending-machines-offices/", "Offices"), ("/free-vending-machines-warehouses/", "Warehouses"), ("/free-vending-machines-gyms/", "Gyms"), ("/free-vending-machines-hotels/", "Hotels"), ("/free-vending-machines-clinics/", "Clinics"), ("/free-vending-machines-auto-shops/", "Auto Shops"), ("/free-vending-placement-faq/", "Placement FAQ"), ("/partners/", "Partner With Us")]
 
 CITIES = [("miami","Miami","Miami-Dade","bars, nightclubs, apartment towers and warehouses in Miami, Wynwood, Brickell and Miami Beach"),
  ("orlando","Orlando","Orange County","bars, venues, apartment communities and offices around Orlando, International Drive and Winter Park"),
@@ -45,7 +45,7 @@ def page(path, title, desc, body, schema=None):
     social = " ".join(f'<a href="{u}" rel="me">{n.title()}</a>' for n, u in S["social"].items() if u)
     ld = json.dumps(schema or org_schema(), ensure_ascii=False)
     bc = ""
-    if path.startswith("/free-vending-machines-") or path in ("/vending-machines-florida/", "/vending-for-your-business/"):
+    if path.startswith("/free-vending-machines-") or path in ("/vending-machines-florida/", "/vending-for-your-business/", "/areas-we-serve/"):
         bc = '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Home", "item": S["url"] + "/"},
             {"@type": "ListItem", "position": 2, "name": title.split(" | ")[0], "item": S["url"] + path}]}, ensure_ascii=False) + '</script>'
@@ -73,7 +73,7 @@ def page(path, title, desc, body, schema=None):
 <span class="muted">Sale of nicotine products to anyone under 21 is prohibited by Florida law. Proof of age required.</span></div>
 <div><b>Contact</b><br>{phones}<br><a href="mailto:{S['email']}">{S['email']}</a></div>
 <div><b>Pages</b><br>{'<br>'.join(f'<a href="{h}">{t}</a>' for h, t in NAV)}<br><a href="/schedule-free-consult/">Free Consultation</a></div>
-<div><b>Florida cities</b><br>{'<br>'.join(f'<a href="/free-vending-machines-{k}/">Vending in {n}</a>' for k, n, *_ in CITIES)}</div></div>
+<div><b><a href="/areas-we-serve/">Areas We Serve</a></b><br>{'<br>'.join(f'<a href="/free-vending-machines-{k}/">Vending in {n}</a>' for k, n, *_ in CITIES)}</div></div>
 <p class="muted">© 2026 {E(S['name'])} · {E(S['legal'])}. All rights reserved. <a href="/privacy/">Privacy Policy</a> · <a href="/terms/">Terms of Use</a> {social}</p></footer>
 <script src="/assets/vapor.js" defer></script>
 {chat}
@@ -294,6 +294,18 @@ def build():
 <section class="cards3">{_cards}</section>
 <section class="split"><div><h2>Not on the list?</h2><p>Bars and other venues are welcome too. Read the <a href="/free-vending-placement-faq/">free vending placement FAQ</a>, see <a href="/vending-machines-florida/">free vending machines in Florida</a>, or call or send the form and we will tell you what fits.</p></div></section>""" + cta(), schema=[org_schema(), _hub_ld])
 
+    _acards = "".join(f'<div class="card"><h3>{n}, {E(co)}</h3><p>Free smart vending placement for {E(ar)}.</p><p><a href="/free-vending-machines-{k}/">Vending in {n} &rarr;</a></p></div>' for k, n, co, ar in CITIES)
+    _area_ld = {"@context": "https://schema.org", "@type": "Service", "serviceType": "Free smart vending machine placement and service",
+               "name": "Areas We Serve", "url": S["url"] + "/areas-we-serve/",
+               "provider": {"@type": "LocalBusiness", "name": S["name"], "url": S["url"], "telephone": [tel(p) for p in S["phones"]]},
+               "areaServed": [{"@type": "City", "name": c[1]} for c in CITIES]}
+    page("/areas-we-serve/", f"Areas We Serve: Free Vending Machines Across Florida | {S['name']}",
+         "Cities we serve across Florida: Miami, Orlando, Tampa, Jacksonville, Fort Lauderdale, West Palm Beach, St. Petersburg and Hialeah. Pick your city for free vending placement.",
+         f"""<section class="head"><h1>Areas we serve</h1><p class="lead">We install, stock and service smart vending machines at zero cost to your business, and you earn a share of the revenue. Pick your city.</p>
+<p><a class="btn" href="/schedule-free-consult/">Order FREE Now</a> <a class="btn ghost" href="tel:{tel(S['phones'][0])}">Call {S['phones'][0]}</a></p></section>
+<section class="cards3">{_acards}</section>
+<section class="split"><div><h2>Don't see your city?</h2><p>Call or send the form and we will tell you if we can reach you. See also <a href="/vending-machines-florida/">free vending machines in Florida</a>, <a href="/vending-for-your-business/">vending by venue type</a> and the <a href="/free-vending-placement-faq/">placement FAQ</a>.</p></div></section>""" + cta(), schema=[org_schema(), _area_ld])
+
     for ck, cn, county, areas in CITIES:
         others = " · ".join(f'<a href="/free-vending-machines-{k}/">{n}</a>' for k, n, *_ in CITIES if k != ck)
         page(f"/free-vending-machines-{ck}/", f"Free Vending Machines in {cn}, FL | {S['name']}",
@@ -394,7 +406,7 @@ document.getElementById("consult").addEventListener("submit", async (e) => {{
     _h = _h.replace(f'<link rel="canonical" href="{S["url"]}/page-not-found/">', '<meta name="robots" content="noindex">')
     open(os.path.join(OUT, "404.html"), "w").write(_h)
     shutil.rmtree(_d)
-    urls = ["/", "/services/", "/find-our-machines/", "/partners/", "/free-vending-placement-faq/", "/vending-machines-florida/", "/vending-for-your-business/", "/free-vending-machines-apartments/", "/free-vending-machines-offices/", "/free-vending-machines-warehouses/", "/free-vending-machines-gyms/", "/free-vending-machines-hotels/", "/free-vending-machines-clinics/", "/free-vending-machines-auto-shops/", "/schedule-free-consult/", "/privacy/", "/terms/"] + [f"/free-vending-machines-{c[0]}/" for c in CITIES] + \
+    urls = ["/", "/services/", "/find-our-machines/", "/partners/", "/free-vending-placement-faq/", "/vending-machines-florida/", "/vending-for-your-business/", "/areas-we-serve/", "/free-vending-machines-apartments/", "/free-vending-machines-offices/", "/free-vending-machines-warehouses/", "/free-vending-machines-gyms/", "/free-vending-machines-hotels/", "/free-vending-machines-clinics/", "/free-vending-machines-auto-shops/", "/schedule-free-consult/", "/privacy/", "/terms/"] + [f"/free-vending-machines-{c[0]}/" for c in CITIES] + \
            [f"/locations/{slug(l['name'])}/" for l in locs]
     open(os.path.join(OUT, "sitemap.xml"), "w").write(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
