@@ -72,7 +72,7 @@ def page(path, title, desc, body, schema=None):
 <footer><div class="cols"><div><b>{E(S['name'])}</b><br>Smart vape vending for bars, venues and businesses across {E(S['area'])}.<br>
 <span class="muted">Sale of nicotine products to anyone under 21 is prohibited by Florida law. Proof of age required.</span></div>
 <div><b>Contact</b><br>{phones}<br><a href="mailto:{S['email']}">{S['email']}</a></div>
-<div><b>Pages</b><br>{'<br>'.join(f'<a href="{h}">{t}</a>' for h, t in NAV)}<br><a href="/schedule-free-consult/">Free Consultation</a></div>
+<div><b>Pages</b><br>{'<br>'.join(f'<a href="{h}">{t}</a>' for h, t in NAV)}<br><a href="/how-free-vending-placement-works/">How Free Placement Works</a><br><a href="/schedule-free-consult/">Free Consultation</a></div>
 <div><b><a href="/areas-we-serve/">Areas We Serve</a></b><br>{'<br>'.join(f'<a href="/free-vending-machines-{k}/">Vending in {n}</a>' for k, n, *_ in CITIES)}</div></div>
 <p class="muted">© 2026 {E(S['name'])} · {E(S['legal'])}. All rights reserved. <a href="/privacy/">Privacy Policy</a> · <a href="/terms/">Terms of Use</a> {social}</p></footer>
 <script src="/assets/vapor.js" defer></script>
@@ -211,6 +211,18 @@ def build():
 <section class="faq">{pfaq}</section>
 <section class="split"><div><p>Looking for a machine in your area? See <a href="/vending-machines-florida/">free vending machines for Florida businesses</a>, or return to the <a href="/">homepage</a>.</p></div></section>""" + cta(), schema=[org_schema(), pfaq_ld])
 
+    _g = lambda h, items: f'<section class="split"><div><h2>{h}</h2><ul>' + "".join(f"<li>{i}</li>" for i in items) + '</ul></div></section>'
+    page("/how-free-vending-placement-works/", f"How Free Vending Placement Works: A Guide for Businesses | {S['name']}",
+         "A plain guide to free vending machine placement in South Florida: what free means, what your business provides, what Vending Solutions handles, and what happens after you contact us.",
+         f"""<section class="head"><h1>How free vending placement works</h1><p class="lead">A plain guide for business owners and managers: what "free" means, what you provide, what we handle, and what happens after you get in touch.</p>
+<p><a class="btn" href="/schedule-free-consult/">Order FREE Now</a> <a class="btn ghost" href="tel:{tel(S['phones'][0])}">Call {S['phones'][0]}</a></p></section>
+<section class="split"><div><h2>What "free placement" means</h2><p>We place a smart vending machine at your business at zero cost to you. There is no equipment cost, no stock to buy and no staff time. A zero-cost service agreement is included, and your business earns a share of the revenue with no upfront cost and no risk.</p><p>The machine is a compact unit, 30 in x 30 in, mounted on the wall. It has a digital touchscreen with an intuitive interface and built-in age verification, and it is designed to fit any location.</p></div></section>
+""" + _g("What your business provides", ["A spot for the machine. Because it is wall mounted and only 30 in x 30 in, it does not need much room.", "Your customers. A machine at your venue gives them a new convenience and keeps them there longer.", "A conversation with us first. We talk through your venue and your goals so we can recommend the right setup."]) + _g("What Vending Solutions handles", ["Permits, at no cost to you. We are DBPR compliant.", "Sizing and designing the machine for your venue, then free installation.", "Restocking. The machine reports its stock every minute, and that triggers automatic restocking, so you never fill it or hold stock.", "Repairs, cleaning and upkeep, all included.", "Customer service. Our support line and live chat answer 24/7, including refunds for a failed purchase, so your staff never has to deal with it.", "Age checks. The built-in age verification is always active, and the sale of nicotine products to anyone under 21 is against Florida law.", "Choosing what to stock, tailored to your customers."]) + f"""
+<section class="split"><div><h2>What happens, step by step</h2><ol>{"".join(f"<li><b>{a}.</b> {b}</li>" for a, b in STEPS)}</ol></div></section>
+<section class="split"><div><h2>Timelines</h2><p>We do not promise a set number of days on this page. After you send the form, we get your message right away and contact you by the phone number or email you gave. Call us for where your location stands.</p></div></section>
+<section class="split"><div><h2>What you earn</h2><p>Your business earns a share of the revenue from the machine. Optional digital advertising on the touchscreen can add extra revenue and promote your specials and events.</p></div></section>
+<section class="split"><div><h2>Where we place machines</h2><p>We serve bars, venues and businesses across South Florida. See <a href="/vending-for-your-business/">vending for your business</a> to pick your venue type, <a href="/vending-machines-florida/">free vending machines in Florida</a>, or the <a href="/free-vending-placement-faq/">free placement FAQ</a> for quick answers.</p></div></section>""" + cta(), schema=[org_schema()])
+
     page("/vending-machines-florida/", f"Free Vending Machines in Florida for Businesses | {S['name']}",
          "Florida bars, venues and businesses: get a smart vending machine placed free. We handle permits, installation, restocking and 24/7 support across South Florida.",
          f"""<section class="head"><h1>Free vending machines for Florida businesses</h1><p class="lead">Bars, venues and businesses across {E(S['area'])} can host a smart vending machine at zero cost. We install, stock and service it. You earn.</p>
@@ -292,7 +304,7 @@ def build():
          f"""<section class="head"><h1>Vending for your business</h1><p class="lead">We install, stock and service a smart vending machine at zero cost to you, and you earn a share of the revenue. Pick your type of business.</p>
 <p><a class="btn" href="/schedule-free-consult/">Order FREE Now</a> <a class="btn ghost" href="tel:{tel(S['phones'][0])}">Call {S['phones'][0]}</a></p></section>
 <section class="cards3">{_cards}</section>
-<section class="split"><div><h2>Not on the list?</h2><p>Bars and other venues are welcome too. Read the <a href="/free-vending-placement-faq/">free vending placement FAQ</a>, see <a href="/vending-machines-florida/">free vending machines in Florida</a>, or call or send the form and we will tell you what fits.</p></div></section>""" + cta(), schema=[org_schema(), _hub_ld])
+<section class="split"><div><h2>Not on the list?</h2><p>Bars and other venues are welcome too. Read <a href="/how-free-vending-placement-works/">how free vending placement works</a>, the <a href="/free-vending-placement-faq/">free vending placement FAQ</a>, see <a href="/vending-machines-florida/">free vending machines in Florida</a>, or call or send the form and we will tell you what fits.</p></div></section>""" + cta(), schema=[org_schema(), _hub_ld])
 
     _acards = "".join(f'<div class="card"><h3>{n}, {E(co)}</h3><p>Free smart vending placement for {E(ar)}.</p><p><a href="/free-vending-machines-{k}/">Vending in {n} &rarr;</a></p></div>' for k, n, co, ar in CITIES)
     _area_ld = {"@context": "https://schema.org", "@type": "Service", "serviceType": "Free smart vending machine placement and service",
