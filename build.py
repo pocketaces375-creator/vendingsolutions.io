@@ -418,7 +418,7 @@ document.getElementById("consult").addEventListener("submit", async (e) => {{
     _h = _h.replace(f'<link rel="canonical" href="{S["url"]}/page-not-found/">', '<meta name="robots" content="noindex">')
     open(os.path.join(OUT, "404.html"), "w").write(_h)
     shutil.rmtree(_d)
-    urls = ["/", "/services/", "/find-our-machines/", "/partners/", "/free-vending-placement-faq/", "/vending-machines-florida/", "/vending-for-your-business/", "/areas-we-serve/", "/free-vending-machines-apartments/", "/free-vending-machines-offices/", "/free-vending-machines-warehouses/", "/free-vending-machines-gyms/", "/free-vending-machines-hotels/", "/free-vending-machines-clinics/", "/free-vending-machines-auto-shops/", "/schedule-free-consult/", "/privacy/", "/terms/"] + [f"/free-vending-machines-{c[0]}/" for c in CITIES] + \
+    urls = ["/", "/services/", "/find-our-machines/", "/partners/", "/free-vending-placement-faq/", "/vending-machines-florida/", "/vending-for-your-business/", "/areas-we-serve/", "/how-free-vending-placement-works/", "/free-vending-machines-apartments/", "/free-vending-machines-offices/", "/free-vending-machines-warehouses/", "/free-vending-machines-gyms/", "/free-vending-machines-hotels/", "/free-vending-machines-clinics/", "/free-vending-machines-auto-shops/", "/schedule-free-consult/", "/privacy/", "/terms/"] + [f"/free-vending-machines-{c[0]}/" for c in CITIES] + \
            [f"/locations/{slug(l['name'])}/" for l in locs]
     open(os.path.join(OUT, "sitemap.xml"), "w").write(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
