@@ -55,6 +55,7 @@ def page(path, title, desc, body, schema=None):
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(title)}</title>
 <meta name="description" content="{E(desc)}">
+<meta name="google-site-verification" content="j29B47Fj6UGERZCxTyDAtvJj5Cd-KDHJQDj9fVMPzOw" />
 <link rel="canonical" href="{S['url']}{path}">
 <meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}">
 <meta property="og:type" content="website"><meta property="og:url" content="{S['url']}{path}">
